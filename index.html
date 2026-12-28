@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTROZEESA — Founding Lab of Astrotonetics</title>
+  <!-- Tailwind CSS for responsive layout and spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Editorial Typography: Cormorant Garamond + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --void: #050811;
+      --deep: #091124;
+      --apex: #0f1b38;
+      --ink: #f1f6ff;
+      --ink-dim: rgba(241, 246, 255, 0.76);
+      --ink-faint: rgba(241, 246, 255, 0.48);
+      --rule: rgba(196, 219, 255, 0.16);
+      --starlight: #cde0ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 78% 14%, var(--apex) 0%, var(--deep) 44%, var(--void) 100%);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      line-height: 1.78;
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    /* Full-screen starfield & gigantic radiant whitish star canvas */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Luminous serif wordmark with subtle starlight shimmer */
+    .wordmark-glow {
+      background: linear-gradient(
+        105deg,
+        #dceaff 0%,
+        #ffffff 28%,
+        #c8deff 52%,
+        #ffffff 76%,
+        #dceaff 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: starShimmer 14s ease-in-out infinite;
+      filter: drop-shadow(0 0 22px rgba(235, 245, 255, 0.36));
+    }
+
+    @keyframes starShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hairline {
+      border-color: var(--rule);
+    }
+
+    /* Navigation tabs with hairline underline */
+    .nav-btn {
+      position: relative;
+      color: var(--ink-faint);
+      transition: color 0.25s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn[aria-current="page"] {
+      color: var(--ink);
+    }
+
+    .nav-btn[aria-current="page"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: var(--starlight);
+    }
+
+    /* View panels */
+    .view-panel {
+      display: none;
+      animation: panelReveal 0.45s ease;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    @keyframes panelReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Museum artwork plate dropzone state */
+    .plate-drop.is-dragover {
+      border-color: var(--starlight);
+      background: rgba(200, 222, 255, 0.08);
+    }
+
+    /* Subtle scrollbar for Astrobot transcript */
+    .transcript-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .transcript-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .transcript-scroll::-webkit-scrollbar-thumb {
+      background: rgba(200, 222, 255, 0.24);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .wordmark-glow,
+      .view-panel { animation: none; }
+    }
+  </style>
+</head>
+<body class="flex flex-col selection:bg-[#c8deff]/20 selection:text-white">
+  <!-- Animated Starfield & Gigantic Radiant Whitish Star Canvas -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Minimal Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#050811]/82 backdrop-blur-md border-b hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <button
+        type="button"
+        data-route="observatory"
+        class="text-left focus:outline-none cursor-pointer"
+      >
+        <span class="font-serif-editorial text-xl sm:text-2xl font-medium tracking-[0.34em] uppercase wordmark-glow block leading-none">
+          ASTROZEESA
+        </span>
+        <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[var(--ink-faint)] mt-1.5 block">
+          Founding Lab of Astrotonetics
+        </span>
+      </button>
+
+      <nav aria-label="Primary Navigation" class="flex flex-wrap items-center gap-5 sm:gap-7">
+        <button
+          type="button"
+          data-route="observatory"
+          aria-current="page"
+          class="nav-btn py-2 text-[11px] sm:text-xs uppercase tracking-[0.2em] cursor-pointer"
+        >
+          Observatory
+        </button>
+        <button
+          type="button"
+          data-route="astrotonetics"
+          class="nav-btn py-2 text-[11px] sm:text-xs uppercase tracking-[0.2em] cursor-pointer"
+        >
+          Astrotonetics
+        </button>
+        <button
+          type="button"
+          data-route="principles"
+          class="nav-btn py-2 text-[11px] sm:text-xs uppercase tracking-[0.2em] cursor-pointer"
+        >
+          Founding Principles
+        </button>
+        <button
+          type="button"
+          data-route="astrobot"
+          class="nav-btn py-2 text-[11px] sm:text-xs uppercase tracking-[0.2em] cursor-pointer"
+        >
+          Astrobot
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 pb-24">
+    <!-- 1. OBSERVATORY VIEW (OPENING PAGE) -->
+    <section id="view-observatory" class="view-panel is-active">
+      <!-- Full-Viewport Opening Lockup inspired by Canva Design -->
+      <div class="min-h-[78vh] flex flex-col items-center justify-center text-center py-16 sm:py-24">
+        <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.34em] text-[var(--starlight)]/90 mb-8">
+          Founding Lab of Astrotonetics
+        </p>
+
+        <h1 class="font-serif-editorial text-5xl sm:text-7xl md:text-8xl font-medium tracking-[0.28em] sm:tracking-[0.34em] uppercase wordmark-glow pl-[0.28em] sm:pl-[0.34em] leading-none mb-10">
+          ASTROZEESA
+        </h1>
+
+        <div class="w-16 h-px bg-[var(--starlight)]/40 mb-10"></div>
+
+        <p class="font-serif-editorial text-2xl sm:text-4xl text-white/95 font-normal tracking-wide mb-5 max-w-2xl">
+          The human body is physics made real.
+        </p>
+
+        <p class="text-sm sm:text-base text-[var(--ink-dim)] max-w-xl leading-relaxed mb-12">
+          Biology is the downstream expression of physical law&mdash;shaped by gravity,
+          radiation, electromagnetism, and time.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-[11px] sm:text-xs uppercase tracking-[0.22em]">
+          <button
+            type="button"
+            data-route="astrotonetics"
+            class="px-7 py-3.5 border border-[var(--starlight)]/60 text-white hover:bg-[var(--starlight)]/10 transition-colors cursor-pointer"
+          >
+            Explore Astrotonetics
+          </button>
+          <button
+            type="button"
+            data-route="principles"
+            class="py-2 border-b hairline text-[var(--ink-dim)] hover:text-white hover:border-white transition-colors cursor-pointer"
+          >
+            Founding Principles
+          </button>
+          <button
+            type="button"
+            data-route="astrobot"
+            class="py-2 border-b hairline text-[var(--ink-dim)] hover:text-white hover:border-white transition-colors cursor-pointer"
+          >
+            Ask Astrobot
+          </button>
+        </div>
+      </div>
+
+      <!-- Refined Dark-Framed Museum Artwork Plate -->
+      <div class="border-t border-b hairline py-12 sm:py-16 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.26em] text-[var(--starlight)]">
+              Exhibition Plate
+            </p>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-normal text-white mt-1">
+              Physiology Beyond Terrestrial Bounds
+            </h2>
+          </div>
+          <p class="text-xs text-[var(--ink-faint)] tracking-[0.14em] uppercase" id="plate-status">
+            Plate &middot; logo.jpg
+          </p>
+        </div>
+
+        <div
+          id="plate-dropzone"
+          class="plate-drop relative w-full max-h-[680px] overflow-hidden bg-[#060b17]/90 border hairline p-4 sm:p-8 flex items-center justify-center transition-colors"
+        >
+          <img
+            id="plate-image"
+            src="logo.jpg"
+            alt="ASTROZEESA physiology and deep-space observatory plate"
+            class="w-full max-h-[620px] object-contain block"
+          />
+          <div
+            id="plate-empty"
+            class="hidden py-24 px-6 text-center space-y-3"
+          >
+            <p class="font-serif-editorial text-3xl text-white/90 tracking-wide">ASTROZEESA</p>
+            <p class="text-xs uppercase tracking-[0.22em] text-[var(--ink-faint)]">
+              Drop your Canva or physiology artwork here, or load a local image below
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--ink-faint)]">
+          <span class="tracking-[0.08em]">
+            Drag and drop an image onto the frame to persist it locally in your browser.
+          </span>
+          <div class="flex flex-wrap items-center gap-5">
+            <label
+              for="plate-input"
+              class="cursor-pointer border border-dashed hairline px-4 py-2 text-[var(--ink-dim)] hover:text-white hover:border-[var(--starlight)] transition-colors"
+            >
+              Load Custom Image
+            </label>
+            <input id="plate-input" type="file" accept="image/*" class="hidden" />
+            <button
+              id="plate-reset"
+              type="button"
+              class="uppercase tracking-[0.16em] text-[var(--ink-faint)] hover:text-white transition-colors cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three-Column Editorial Thesis Strip -->
+      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x hairline pt-6">
+        <div class="py-8 md:pr-8 space-y-3">
+          <h3 class="font-serif-editorial text-2xl font-normal text-white">Downstream Law</h3>
+          <p class="text-sm text-[var(--ink-dim)] leading-relaxed">
+            Cells, vessels, and mineral bone lattices answer to conservation laws before habit.
+            Changing the physical regime changes what survival requires.
+          </p>
+        </div>
+        <div class="py-8 md:px-8 space-y-3">
+          <h3 class="font-serif-editorial text-2xl font-normal text-white">Active Couplings</h3>
+          <p class="text-sm text-[var(--ink-dim)] leading-relaxed">
+            Instead of enduring deep space passively, continuous telemetry, modeling, and photonic
+            actuation operate together as a closed biological loop.
+          </p>
+        </div>
+        <div class="py-8 md:pl-8 space-y-3">
+          <h3 class="font-serif-editorial text-2xl font-normal text-white">Stewardship</h3>
+          <p class="text-sm text-[var(--ink-dim)] leading-relaxed">
+            Understanding how fragile unshielded life is beyond Earth sharpens reverence for the
+            biosphere that made our physiology possible.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ASTROTONETICS VIEW -->
+    <section id="view-astrotonetics" class="view-panel pt-14 sm:pt-20 space-y-16">
+      <div class="max-w-3xl space-y-6">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--starlight)]">
+          Discipline Definition
+        </p>
+        <h1 class="font-serif-editorial text-4xl sm:text-6xl font-normal leading-[1.08] text-white">
+          Astrotonetics
+        </h1>
+        <p class="text-base sm:text-lg text-[var(--ink-dim)] leading-relaxed">
+          Astrotonetics is the study and closed-loop regulation of living physiology in
+          non-terrestrial physical regimes&mdash;treating the human body as physics made real.
+          It pairs real-time astrophysical telemetry and damage modeling with targeted photonic
+          actuation to actively preserve cellular integrity and hemodynamic balance.
+        </p>
+        <p class="text-sm sm:text-base text-[var(--ink-faint)] leading-relaxed">
+          Rooted in <em>Astro-</em> (star and space environment), <em>Opto-</em> (light and
+          photonics), and <em>-netics</em> (dynamic control and genetics), Astrotonetics moves
+          space medicine beyond passive endurance and brute-force mechanics.
+        </p>
+      </div>
+
+      <!-- Engraved Editorial 4-Tier Closed-Loop Biocybernetic Architecture -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2">
+          <p class="text-[10px] uppercase tracking-[0.26em] text-[var(--starlight)]">
+            System Architecture
+          </p>
+          <p class="text-xs uppercase tracking-[0.18em] text-[var(--ink-faint)]">
+            Four-Tier Closed-Loop Biocybernetic Framework
+          </p>
+        </div>
+
+        <div class="border-t border-b hairline divide-y hairline">
+          <div class="py-8 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8">
+            <div class="md:col-span-4 space-y-1">
+              <div class="text-xs uppercase tracking-[0.22em] text-[var(--starlight)]">Tier I</div>
+              <h2 class="font-serif-editorial text-2xl text-white">Biocybernetic Telematics</h2>
+              <div class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-faint)]">Sensing</div>
+            </div>
+            <p class="md:col-span-8 text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed md:pt-1">
+              Continuous radiation spectra, cabin dosimetry, and wearable biometric telemetry
+              capture incoming particle flux, atomic number, energy spectra, and regional blood
+              volume baselines in real time.
+            </p>
+          </div>
+
+          <div class="py-8 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8">
+            <div class="md:col-span-4 space-y-1">
+              <div class="text-xs uppercase tracking-[0.22em] text-[var(--starlight)]">Tier II</div>
+              <h2 class="font-serif-editorial text-2xl text-white">Real-Time Modeling</h2>
+              <div class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-faint)]">Analysis</div>
+            </div>
+            <p class="md:col-span-8 text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed md:pt-1">
+              Accelerated particle-transport modeling (GEANT4) and risk estimation evaluate
+              tissue-specific energy deposition and fluid-shift drift&mdash;computing optimal
+              optical dosing parameters before cellular damage compounds.
+            </p>
+          </div>
+
+          <div class="py-8 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8">
+            <div class="md:col-span-4 space-y-1">
+              <div class="text-xs uppercase tracking-[0.22em] text-[var(--starlight)]">Tier III</div>
+              <h2 class="font-serif-editorial text-2xl text-white">Photonic Actuation</h2>
+              <div class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-faint)]">Treatment &amp; Shielding</div>
+            </div>
+            <p class="md:col-span-8 text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed md:pt-1">
+              Near-infrared (NIR) transdermal delivery and bone-homing Upconversion Nanoparticles
+              (UCNPs) guide DNA repair (RAD51 / BRCA1), antioxidant defense (Nrf2 / SOD2),
+              osteogenesis (Runx2), and optogenetic vascular tone control.
+            </p>
+          </div>
+
+          <div class="py-8 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8">
+            <div class="md:col-span-4 space-y-1">
+              <div class="text-xs uppercase tracking-[0.22em] text-[var(--starlight)]">Tier IV</div>
+              <h2 class="font-serif-editorial text-2xl text-white">Bioluminescence Feedback</h2>
+              <div class="text-[11px] uppercase tracking-[0.18em] text-[var(--ink-faint)]">Verification</div>
+            </div>
+            <p class="md:col-span-8 text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed md:pt-1">
+              Intracellular optical feedback reports back to the control loop via skin-contact
+              photodetectors so stimulation modulates or stops precisely once homeostasis returns.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FOUNDING PRINCIPLES OF ASTROTONETICS VIEW -->
+    <section id="view-principles" class="view-panel pt-14 sm:pt-20 space-y-12">
+      <div class="max-w-3xl space-y-4">
+        <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--starlight)]">
+          Founding Principles of Astrotonetics
+        </p>
+        <h1 class="font-serif-editorial text-4xl sm:text-6xl font-normal leading-[1.08] text-white">
+          Four axioms of living under starlight.
+        </h1>
+      </div>
+
+      <!-- Editorial Catalog of 4 Numbered Axioms -->
+      <ol class="border-t border-b hairline divide-y hairline">
+        <li class="py-10 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8">
+          <span class="sm:col-span-2 font-serif-editorial text-3xl text-[var(--starlight)]">I</span>
+          <div class="sm:col-span-10 space-y-3 max-w-2xl">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-normal text-white">
+              Biology Is Downstream of Physics
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed">
+              Every membrane potential, mineral lattice, and vascular pressure gradient answers
+              to conservation laws, gravity, and electromagnetism before it ever answers to habit.
+            </p>
+          </div>
+        </li>
+        <li class="py-10 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8">
+          <span class="sm:col-span-2 font-serif-editorial text-3xl text-[var(--starlight)]">II</span>
+          <div class="sm:col-span-10 space-y-3 max-w-2xl">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-normal text-white">
+              Environment Sets the Threshold
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed">
+              A body sculpted for one gravity and a protective magnetosphere meets new boundary
+              conditions in deep space; architecture must match those physics.
+            </p>
+          </div>
+        </li>
+        <li class="py-10 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8">
+          <span class="sm:col-span-2 font-serif-editorial text-3xl text-[var(--starlight)]">III</span>
+          <div class="sm:col-span-10 space-y-3 max-w-2xl">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-normal text-white">
+              Precision Over Brute Force
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed">
+              Information-guided photonic loops belong alongside mechanics when protecting DNA
+              integrity, bone density, and internal vascular equilibrium.
+            </p>
+          </div>
+        </li>
+        <li class="py-10 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-8">
+          <span class="sm:col-span-2 font-serif-editorial text-3xl text-[var(--starlight)]">IV</span>
+          <div class="sm:col-span-10 space-y-3 max-w-2xl">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-normal text-white">
+              Earth Remains the Measure
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--ink-dim)] leading-relaxed">
+              Engineering for transit beyond Earth must deepen care for the living biosphere we
+              already possess&mdash;never serve as an excuse to neglect it.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. ASTROBOT VIEW -->
+    <section id="view-astrobot" class="view-panel pt-14 sm:pt-20">
+      <div class="max-w-2xl space-y-8">
+        <div class="space-y-3">
+          <p class="text-[11px] uppercase tracking-[0.26em] text-[var(--starlight)]">
+            Plain-Language Guide
+          </p>
+          <h1 class="font-serif-editorial text-4xl sm:text-6xl font-normal leading-[1.08] text-white">
+            Astrobot
+          </h1>
+          <p class="text-sm sm:text-base text-[var(--ink-dim)]">
+            Ask direct questions about ASTROZEESA, its founder, and Astrotonetics in everyday terms.
+          </p>
+        </div>
+
+        <!-- Clickable Starter Prompt Chips -->
+        <div class="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            data-prompt="Who founded ASTROZEESA?"
+            class="px-3.5 py-2 text-xs border hairline text-[var(--ink-dim)] hover:text-white hover:border-[var(--starlight)] transition-colors cursor-pointer"
+          >
+            Who founded ASTROZEESA?
+          </button>
+          <button
+            type="button"
+            data-prompt="What is Astrotonetics?"
+            class="px-3.5 py-2 text-xs border hairline text-[var(--ink-dim)] hover:text-white hover:border-[var(--starlight)] transition-colors cursor-pointer"
+          >
+            What is Astrotonetics?
+          </button>
+          <button
+            type="button"
+            data-prompt="How does the 4-tier loop work?"
+            class="px-3.5 py-2 text-xs border hairline text-[var(--ink-dim)] hover:text-white hover:border-[var(--starlight)] transition-colors cursor-pointer"
+          >
+            How does the 4-tier loop work?
+          </button>
+          <button
+            type="button"
+            data-prompt="Why does deep space strain the body?"
+            class="px-3.5 py-2 text-xs border hairline text-[var(--ink-dim)] hover:text-white hover:border-[var(--starlight)] transition-colors cursor-pointer"
+          >
+            Why does deep space strain the body?
+          </button>
+          <button
+            type="button"
+            data-prompt="How does this help on Earth?"
+            class="px-3.5 py-2 text-xs border hairline text-[var(--ink-dim)] hover:text-white hover:border-[var(--starlight)] transition-colors cursor-pointer"
+          >
+            How does this help on Earth?
+          </button>
+        </div>
+
+        <!-- Transcript -->
+        <div
+          id="astrobot-transcript"
+          aria-live="polite"
+          class="transcript-scroll border-t border-b hairline py-6 space-y-6 max-h-[420px] overflow-y-auto"
+        ></div>
+
+        <!-- Composer -->
+        <form id="astrobot-form" class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="astrobot-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Ask about the founder, Astrotonetics, radiation, fluid shifts, or Earth..."
+            class="flex-1 bg-[#050811]/90 border hairline px-4 py-3 text-sm text-white placeholder:text-[var(--ink-faint)] focus:outline-none focus:border-[var(--starlight)]"
+          />
+          <button
+            type="submit"
+            class="px-7 py-3 border border-[var(--starlight)]/60 text-xs uppercase tracking-[0.2em] text-white hover:bg-[var(--starlight)]/10 transition-colors cursor-pointer"
+          >
+            Ask
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="relative z-10 border-t hairline bg-[#050811]/85">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs uppercase tracking-[0.2em] text-[var(--ink-faint)]">
+      <span>ASTROZEESA</span>
+      <span>Founding Lab of Astrotonetics</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "astrozeesa_plate_v3";
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ---------- Navigation / View Switching ----------
+      const panels = document.querySelectorAll(".view-panel");
+      const routeButtons = document.querySelectorAll("[data-route]");
+      const navButtons = document.querySelectorAll("header .nav-btn");
+
+      function setRoute(route) {
+        panels.forEach((panel) => {
+          panel.classList.toggle("is-active", panel.id === "view-" + route);
+        });
+        navButtons.forEach((btn) => {
+          if (btn.dataset.route === route) {
+            btn.setAttribute("aria-current", "page");
+          } else {
+            btn.removeAttribute("aria-current");
+          }
+        });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
+      }
+
+      routeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setRoute(btn.dataset.route));
+      });
+
+      // ---------- Museum Artwork Plate Persistence ----------
+      const dropzone = document.getElementById("plate-dropzone");
+      const plateImg = document.getElementById("plate-image");
+      const plateEmpty = document.getElementById("plate-empty");
+      const plateStatus = document.getElementById("plate-status");
+      const plateInput = document.getElementById("plate-input");
+      const plateReset = document.getElementById("plate-reset");
+
+      function showImage(src, statusText) {
+        plateEmpty.classList.add("hidden");
+        plateImg.classList.remove("hidden");
+        plateImg.src = src;
+        plateStatus.textContent = statusText;
+      }
+
+      let hasSaved = false;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          showImage(saved, "Plate · Saved locally");
+          hasSaved = true;
+        }
+      } catch (_) {}
+
+      if (!hasSaved) {
+        plateStatus.textContent = "Plate · logo.jpg";
+      }
+
+      plateImg.addEventListener("error", () => {
+        plateImg.classList.add("hidden");
+        plateEmpty.classList.remove("hidden");
+        plateStatus.textContent = "Plate · Awaiting custom image";
+      });
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          if (typeof dataUrl !== "string") return;
+          showImage(dataUrl, "Plate · " + file.name);
+          try {
+            localStorage.setItem(STORAGE_KEY, dataUrl);
+          } catch (_) {}
+        };
+        reader.readAsDataURL(file);
+      }
+
+      plateInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("is-dragover");
+          if (evt === "drop" && e.dataTransfer && e.dataTransfer.files[0]) {
+            handleFile(e.dataTransfer.files[0]);
+          }
+        });
+      });
+
+      plateReset.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        plateEmpty.classList.add("hidden");
+        plateImg.classList.remove("hidden");
+        plateImg.src = "logo.jpg";
+        plateStatus.textContent = "Plate · logo.jpg";
+      });
+
+      // ---------- Astrobot Accurate Knowledge Engine ----------
+      const transcript = document.getElementById("astrobot-transcript");
+      const botForm = document.getElementById("astrobot-form");
+      const botInput = document.getElementById("astrobot-input");
+
+      const KB = [
+        {
+          // Priority check for founder / creator / author queries
+          keys: [
+            "founder", "founded", "who built", "who created", "who started",
+            "who made", "creator", "author", "zeenathan", "salsabil",
+            "owner", "who is behind", "found name", "name of the founder"
+          ],
+          reply:
+            "ASTROZEESA and the discipline of Astrotonetics were founded by Zeenathan Salsabil."
+        },
+        {
+          keys: ["greek", "root", "etymology", "opto", "netics", "astro-"],
+          reply:
+            "Astrotonetics combines three Greek roots: Astro- (star and space environment), Opto- (light and photonics), and -netics (dynamic control and genetics)."
+        },
+        {
+          keys: ["what is astrotonetics", "define", "astrotonetics", "meaning", "what is this"],
+          reply:
+            "Astrotonetics is the study and closed-loop regulation of living physiology in non-terrestrial physical regimes—using real-time telemetry, modeling, and near-infrared light to treat the human body as physics made real."
+        },
+        {
+          keys: ["4-tier", "four tier", "four-tier", "tier", "loop", "architecture", "how does it work", "geant4"],
+          reply:
+            "Tier I senses radiation spectra and biometrics. Tier II runs accelerated GEANT4 damage modeling. Tier III delivers near-infrared light and UCNPs to guide repair and vascular tone. Tier IV uses bioluminescent feedback to stop stimulation once balance returns."
+        },
+        {
+          keys: ["radiation", "dna", "rad51", "brca1", "nrf2", "sod2", "gcr", "cosmic", "strain", "deep space", "why does"],
+          reply:
+            "Beyond Earth's magnetic shield, cosmic radiation can break DNA and trigger oxidative stress. Astrotonetics pairs early sensing with light-gated repair pathways (RAD51 and BRCA1) and antioxidant shields (Nrf2 and SOD2)."
+        },
+        {
+          keys: ["bone", "microgravity", "runx2", "ucnp", "nanoparticle", "upconversion", "osteoporosis", "osteopenia"],
+          reply:
+            "Weightlessness erodes bone mineral density over time. Bone-homing Upconversion Nanoparticles (UCNPs) convert deep-penetrating near-infrared light into localized visible signals to support Runx2 osteogenic activity and non-ionizing fracture detection."
+        },
+        {
+          keys: ["fluid", "blood", "vascular", "chicken legs", "lbnp", "sans", "pressure", "gravity"],
+          reply:
+            "Without Earth's 1G pull, blood drifts upward toward the chest and head. Instead of bulky LBNP vacuum suits, optogenetic vascular tone control uses wearable near-infrared strips to balance circulation internally."
+        },
+        {
+          keys: ["earth", "terrestrial", "dual-use", "dual use", "hospital", "clinic", "cancer", "stewardship", "help on earth"],
+          reply:
+            "On Earth, the same tools can protect healthy tissue during cancer radiotherapy, detect bone micro-fractures without X-rays, and help manage orthostatic hypotension—while deepening stewardship of our living planet."
+        },
+        {
+          keys: ["philosophy", "downstream", "physics made real", "principle", "axiom", "why physics"],
+          reply:
+            "ASTROZEESA is built on a single premise: biology is the downstream expression of physics. Gravity, radiation, electromagnetism, and time define the rules every cell, vessel, and tissue must obey."
+        }
+      ];
+
+      function answerFor(q) {
+        const lower = q.toLowerCase();
+        for (const item of KB) {
+          if (item.keys.some((k) => lower.includes(k))) {
+            return item.reply;
+          }
+        }
+        return "I can answer plainly about ASTROZEESA, its founder Zeenathan Salsabil, Astrotonetics, the 4-tier loop, radiation and DNA repair, microgravity fluid shifts, or Earth applications. Try asking one of those directly.";
+      }
+
+      function appendMsg(role, text) {
+        const wrap = document.createElement("div");
+        wrap.className = "space-y-1";
+
+        const label = document.createElement("div");
+        label.className =
+          role === "user"
+            ? "text-[10px] uppercase tracking-[0.24em] text-[var(--starlight)]"
+            : "text-[10px] uppercase tracking-[0.24em] text-[var(--ink-faint)]";
+        label.textContent = role === "user" ? "You" : "Astrobot";
+
+        const body = document.createElement("p");
+        body.className = "text-sm text-[var(--ink)] leading-relaxed max-w-xl";
+        body.textContent = text;
+
+        wrap.append(label, body);
+        transcript.appendChild(wrap);
+        transcript.scrollTop = transcript.scrollHeight;
+      }
+
+      function ask(q) {
+        const clean = q.trim();
+        if (!clean) return;
+        appendMsg("user", clean);
+        appendMsg("bot", answerFor(clean));
+      }
+
+      appendMsg(
+        "bot",
+        "Ask a direct question about ASTROZEESA, the founder, Astrotonetics, the 4-tier loop, deep-space physiology, or Earth applications."
+      );
+
+      document.querySelectorAll("[data-prompt]").forEach((chip) => {
+        chip.addEventListener("click", () => ask(chip.dataset.prompt));
+      });
+
+      botForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        ask(botInput.value);
+        botInput.value = "";
+      });
+
+      // ---------- Full-Screen Starfield (4-pt & 8-pt sparkles + Gigantic Radiant Whitish Star) ----------
+      const canvas = document.getElementById("starfield");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      let sparkles = [];
+      let t = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const starCount = Math.min(240, Math.floor((w * h) / 6400));
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.2 + 0.35,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.004 + Math.random() * 0.015
+        }));
+
+        sparkles = Array.from({ length: 16 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: 4 + Math.random() * 6.2,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.0025 + Math.random() * 0.009,
+          points: i % 3 === 0 ? 8 : 4
+        }));
+      }
+
+      function drawSparkle(x, y, radius, alpha, points) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.fillStyle = "#f4f8ff";
+        ctx.beginPath();
+        const total = points * 2;
+        for (let i = 0; i < total; i++) {
+          const isOuter = i % 2 === 0;
+          let r = isOuter ? radius : radius * 0.14;
+          // Slightly shorter diagonal rays for 8-point stars
+          if (points === 8 && isOuter && i % 4 === 2) {
+            r = radius * 0.62;
+          }
+          const angle = (i * Math.PI) / points;
+          const px = Math.cos(angle) * r;
+          const py = Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRadiantStar(w, h, breath) {
+        const cx = w * 0.84;
+        const cy = h * 0.18;
+        const scale = Math.min(w, h);
+        const haloR = scale * (0.34 + 0.03 * breath);
+        const coreR = Math.max(9, scale * 0.02);
+
+        ctx.save();
+
+        // Multi-layered soft whitish halo
+        const outerHalo = ctx.createRadialGradient(cx, cy, coreR * 0.15, cx, cy, haloR);
+        outerHalo.addColorStop(0, `rgba(255, 255, 255, ${0.52 + 0.1 * breath})`);
+        outerHalo.addColorStop(0.12, `rgba(232, 242, 255, ${0.28 + 0.06 * breath})`);
+        outerHalo.addColorStop(0.38, `rgba(170, 202, 255, ${0.09 + 0.03 * breath})`);
+        outerHalo.addColorStop(1, "rgba(170, 202, 255, 0)");
+        ctx.fillStyle = outerHalo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fine diffraction spikes
+        const primaryLen = scale * (0.3 + 0.035 * breath);
+        const diagLen = primaryLen * 0.56;
+
+        function spike(angle, length, width, alpha) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          const g = ctx.createLinearGradient(-length, 0, length, 0);
+          g.addColorStop(0, "rgba(255, 255, 255, 0)");
+          g.addColorStop(0.35, `rgba(228, 240, 255, ${alpha * 0.44})`);
+          g.addColorStop(0.5, `rgba(255, 255, 255, ${alpha})`);
+          g.addColorStop(0.65, `rgba(228, 240, 255, ${alpha * 0.44})`);
+          g.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, length, width, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const sAlpha = 0.76 + 0.2 * breath;
+        spike(0, primaryLen, 1.5, sAlpha);
+        spike(Math.PI / 2, primaryLen, 1.5, sAlpha);
+        spike(Math.PI / 4, diagLen, 0.85, sAlpha * 0.54);
+        spike(-Math.PI / 4, diagLen, 0.85, sAlpha * 0.54);
+
+        // Radiant whitish core
+        const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 2.4);
+        core.addColorStop(0, "rgba(255, 255, 255, 1)");
+        core.addColorStop(0.42, "rgba(244, 249, 255, 0.95)");
+        core.addColorStop(1, "rgba(200, 224, 255, 0)");
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        if (!prefersReducedMotion) t += 0.011;
+        const breath = prefersReducedMotion ? 0 : Math.sin(t);
+
+        drawRadiantStar(w, h, breath);
+
+        for (const s of stars) {
+          if (!prefersReducedMotion) s.phase += s.speed;
+          const alpha = prefersReducedMotion
+            ? 0.56
+            : 0.2 + 0.64 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(232, 244, 255, ${alpha})`;
+          ctx.fill();
+        }
+
+        for (const sp of sparkles) {
+          if (!prefersReducedMotion) sp.phase += sp.speed;
+          const pulse = prefersReducedMotion ? 1 : 0.72 + 0.28 * Math.sin(sp.phase);
+          const alpha = prefersReducedMotion
+            ? 0.52
+            : 0.16 + 0.56 * (0.5 + 0.5 * Math.sin(sp.phase));
+          drawSparkle(sp.x, sp.y, sp.size * pulse, alpha, sp.points);
+        }
+
+        if (!prefersReducedMotion) {
+          requestAnimationFrame(render);
+        }
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      render();
+    })();
+  </script>
+</body>
+</html>
